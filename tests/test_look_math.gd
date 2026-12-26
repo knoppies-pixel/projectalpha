@@ -48,3 +48,15 @@ static func run(t: TestAssert) -> void:
 	t.less_eq(LookMath.world_pitch_radians(over_pitched), deg_to_rad(85.0) + 0.001, "pitch limit stops the nose at the loadout limit")
 	t.greater(LookMath.world_pitch_radians(over_pitched), deg_to_rad(84.0), "pitch limit still allows looking near the configured limit")
 	t.less((-over_pitched.z).z, 0.0, "pitch limit keeps the ship from flipping over the top")
+
+	# Rolled local yaw changes world elevation; the cap must shrink yaw, not only pitch.
+	var rolled_level := Basis.IDENTITY.rotated(Vector3.FORWARD, PI * 0.5)
+	var yawed_past_limit := LookMath.apply_look_with_pitch_limit(rolled_level, -1.6, 0.0, 0.0, 85.0)
+	t.less_eq(absf(LookMath.world_pitch_radians(yawed_past_limit)), deg_to_rad(85.0) + 0.001, "pitch limit clamps elevation when yawing while rolled")
+
+	# A fast pitch flick can land inverted at a legal asin elevation; reject that flip.
+	var near_cap := LookMath.apply_look_with_pitch_limit(Basis.IDENTITY, 0.0, deg_to_rad(80.0), 0.0, 85.0)
+	var flicked := LookMath.apply_look_with_pitch_limit(near_cap, 0.0, deg_to_rad(30.0), 0.0, 85.0)
+	t.less_eq(absf(LookMath.world_pitch_radians(flicked)), deg_to_rad(85.0) + 0.001, "fast pitch flick stops at the pitch cap")
+	t.less((-flicked.z).z, 0.0, "fast pitch flick does not invert over the world vertical")
+	t.greater(flicked.y.y, 0.0, "fast pitch flick keeps the ship from landing upside down")
