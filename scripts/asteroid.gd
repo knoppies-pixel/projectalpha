@@ -11,7 +11,7 @@ var tumble_speed: float = 0.0
 
 ## Call after the asteroid is in the tree.
 func setup(spawn: AsteroidSpawn) -> void:
-	# Motion is script-driven; sync_to_physics would discard transforms written from here.
+	# Motion is script-driven. With sync_to_physics on, reading a transform back lags the write.
 	sync_to_physics = false
 	global_position = spawn.position
 	drift_velocity = spawn.drift_velocity

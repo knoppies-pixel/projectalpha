@@ -70,3 +70,15 @@ static func run(t: TestAssert) -> void:
 			offset_outside = false
 			break
 	t.is_true(offset_outside, "safe zone is respected around a non-zero ship origin")
+
+	var crowded := config.duplicate() as AsteroidFieldConfig
+	crowded.count = 60
+	crowded.spawn_radius = 120.0
+	crowded.min_spacing = 100.0
+	var crowded_field := AsteroidPlacement.generate(crowded, origin)
+	t.eq(crowded_field.size(), 60, "a field too dense for its spacing still spawns every asteroid")
+	var crowded_outside := true
+	for spawn in crowded_field:
+		crowded_outside = crowded_outside and AsteroidPlacement.is_outside_safe_zone(spawn, origin, crowded.ship_safe_zone)
+	t.is_true(crowded_outside, "an overfull field still keeps the ship safe zone clear")
+	t.eq(AsteroidPlacement.generate(null).size(), 0, "a missing config places nothing")

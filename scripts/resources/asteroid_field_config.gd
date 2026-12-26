@@ -11,8 +11,8 @@ extends Resource
 @export_range(0.5, 120.0, 0.1, "or_greater") var max_size: float = 42.0
 
 @export_group("Population")
-@export_range(0, 400, 1, "or_greater") var count: int = 160
-@export_range(10.0, 4000.0, 1.0, "or_greater") var spawn_radius: float = 1000.0
+@export_range(0, 400, 1, "or_greater") var count: int = 300
+@export_range(10.0, 4000.0, 1.0, "or_greater") var spawn_radius: float = 1400.0
 ## Asteroids keep their full volume outside this radius around the ship start.
 @export_range(0.0, 400.0, 0.5, "or_greater") var ship_safe_zone: float = 70.0
 ## Empty gap wanted between asteroid surfaces. Best effort: a field too dense to honour it
