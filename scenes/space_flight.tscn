@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/space_flight.gd" id="1_root"]
+[ext_resource type="Material" path="res://data/starfield_sky_material.tres" id="2_sky"]
+[ext_resource type="PackedScene" path="res://scenes/ship.tscn" id="3_ship"]
+[ext_resource type="Script" path="res://scripts/asteroid_field.gd" id="4_field"]
+[ext_resource type="Resource" path="res://data/asteroid_field.tres" id="5_fieldcfg"]
+[ext_resource type="Script" path="res://scripts/space_dust.gd" id="6_dust"]
+[ext_resource type="Material" path="res://data/space_dust_material.tres" id="7_dustmat"]
+[ext_resource type="PackedScene" path="res://scenes/flight_hud.tscn" id="8_hud"]
+
+[sub_resource type="Sky" id="Sky_stars"]
+sky_material = ExtResource("2_sky")
+radiance_size = 0
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 2
+sky = SubResource("Sky_stars")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.66, 1)
+ambient_light_energy = 0.35
+reflected_light_source = 1
+
+[node name="SpaceFlight" type="Node3D" node_paths=PackedStringArray("ship", "asteroid_field")]
+script = ExtResource("1_root")
+ship = NodePath("Ship")
+asteroid_field = NodePath("AsteroidField")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 0)
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 1.4
+
+[node name="Ship" parent="." instance=ExtResource("3_ship")]
+
+[node name="AsteroidField" type="Node3D" parent="."]
+script = ExtResource("4_field")
+config = ExtResource("5_fieldcfg")
+
+[node name="SpaceDust" type="MeshInstance3D" parent="." node_paths=PackedStringArray("ship")]
+material_override = ExtResource("7_dustmat")
+script = ExtResource("6_dust")
+ship = NodePath("../Ship")
+
+[node name="FlightHud" parent="." node_paths=PackedStringArray("ship") instance=ExtResource("8_hud")]
+ship = NodePath("../Ship")

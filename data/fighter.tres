@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShipClassSpec" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_class_spec.gd" id="1_spec"]
+[ext_resource type="Resource" path="res://data/fighter_feel.tres" id="2_feel"]
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Fighter"
+max_speed = 92.0
+boost_speed = 168.0
+acceleration = 90.0
+brake_deceleration = 110.0
+maneuverability = 1.5
+drift_damping = 8.0
+mass = 6.0
+flight_feel = ExtResource("2_feel")
+upgrade_slot_count = 3

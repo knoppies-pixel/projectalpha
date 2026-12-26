@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShipUpgradeModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_upgrade_module.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+display_name = "Gyro Array"
+tier = 1
+maneuverability_add = 0.1
+drift_damping_add = 1.0
+maneuverability_mul = 1.12
+drift_damping_mul = 1.08

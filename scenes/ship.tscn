@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ship_controller.gd" id="1_ship"]
+[ext_resource type="Resource" path="res://data/fighter_loadout.tres" id="2_loadout"]
+[ext_resource type="Script" path="res://scripts/pilot_input.gd" id="3_pilot"]
+[ext_resource type="Script" path="res://scripts/ship_view.gd" id="4_view"]
+[ext_resource type="PackedScene" path="res://scenes/cockpit.tscn" id="5_cockpit"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_hull"]
+radius = 1.8
+
+[node name="Ship" type="CharacterBody3D" node_paths=PackedStringArray("pilot")]
+script = ExtResource("1_ship")
+loadout = ExtResource("2_loadout")
+pilot = NodePath("PilotInput")
+
+[node name="PilotInput" type="Node" parent="."]
+script = ExtResource("3_pilot")
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_hull")
+
+[node name="ShipView" type="Camera3D" parent="." node_paths=PackedStringArray("ship", "cockpit")]
+current = true
+fov = 75.0
+script = ExtResource("4_view")
+ship = NodePath("..")
+cockpit = NodePath("Cockpit")
+
+[node name="Cockpit" parent="ShipView" instance=ExtResource("5_cockpit")]

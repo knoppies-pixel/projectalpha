@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShipUpgradeModule" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_upgrade_module.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+display_name = "Pulse Drive"
+tier = 1
+max_speed_add = 14.0
+boost_speed_add = 18.0
+acceleration_add = 6.0
+boost_speed_mul = 1.12
+max_speed_mul = 1.08

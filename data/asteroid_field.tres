@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AsteroidFieldConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/asteroid_field_config.gd" id="1_cfg"]
+[ext_resource type="PackedScene" path="res://scenes/cube_asteroid.tscn" id="2_cube"]
+
+[resource]
+script = ExtResource("1_cfg")
+asteroid_scene = ExtResource("2_cube")
+min_size = 6.0
+max_size = 42.0
+count = 300
+spawn_radius = 1400.0
+ship_safe_zone = 70.0
+min_spacing = 32.0
+min_drift_speed = 0.5
+max_drift_speed = 4.0
+min_tumble_speed = 0.05
+max_tumble_speed = 0.5
+rng_seed = 1337
