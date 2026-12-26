@@ -15,6 +15,7 @@ var _boosting: bool = false
 
 
 func _ready() -> void:
+	motion_mode = MOTION_MODE_FLOATING
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	apply_loadout(loadout)
 
@@ -53,8 +54,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_apply_look(delta)
 	_apply_flight(delta)
+	var pre_slide_velocity := velocity
 	move_and_slide()
-	_resolve_asteroid_bumps()
+	_resolve_asteroid_bumps(pre_slide_velocity)
 	_refresh_hud()
 
 
@@ -101,13 +103,14 @@ func _apply_flight(delta: float) -> void:
 	)
 
 
-func _resolve_asteroid_bumps() -> void:
+func _resolve_asteroid_bumps(pre_slide_velocity: Vector3) -> void:
 	# Slide alone can feel sticky; bounce a bit so a hit is obvious without adding damage.
+	# Use pre-slide velocity: move_and_slide already removed the inward component.
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
 		var normal := collision.get_normal()
-		if velocity.dot(normal) < 0.0:
-			velocity = velocity.bounce(normal) * 0.55
+		if pre_slide_velocity.dot(normal) < 0.0:
+			velocity = pre_slide_velocity.bounce(normal) * 0.55
 
 
 func _refresh_hud() -> void:
@@ -116,6 +119,7 @@ func _refresh_hud() -> void:
 	var craft_name := "No Loadout"
 	if loadout and loadout.ship_class:
 		craft_name = loadout.ship_class.display_name
-		if not loadout.upgrades.is_empty():
-			craft_name += " +%d" % loadout.upgrades.size()
+		var equipped_count := ShipStatsCalculator._equipped_modules(loadout).size()
+		if equipped_count > 0:
+			craft_name += " +%d" % equipped_count
 	hud.set_readout(current_speed(), _boosting, stats, craft_name)

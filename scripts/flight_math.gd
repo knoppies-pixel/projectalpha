@@ -52,7 +52,9 @@ static func step_velocity(
 		next = _damp_lateral(next, forward, damping, delta)
 	else:
 		next = _apply_drift_damping(next, forward, damping, delta)
-	return _clamp_speed(next, _speed_cap(throttle_clamped, boosting, stats, reverse_speed_factor))
+	# Reverse top speed is enforced by the thrust target, not a hard clamp, so
+	# holding reverse while cruising decelerates instead of snapping to the reverse cap.
+	return _clamp_speed(next, _speed_cap(throttle_clamped, boosting, stats))
 
 
 static func _thrust(
@@ -112,11 +114,8 @@ static func _damp_lateral(velocity: Vector3, forward: Vector3, damping: float, d
 static func _speed_cap(
 	throttle: float,
 	boosting: bool,
-	stats: EffectiveFlightStats,
-	reverse_speed_factor: float
+	stats: EffectiveFlightStats
 ) -> float:
-	if throttle < -IDLE_THROTTLE_EPSILON:
-		return stats.max_speed * clampf(reverse_speed_factor, 0.0, 1.0)
 	if boosting and throttle > IDLE_THROTTLE_EPSILON:
 		return stats.boost_speed
 	return stats.max_speed
