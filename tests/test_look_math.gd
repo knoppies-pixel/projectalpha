@@ -27,6 +27,11 @@ static func run(t: TestAssert) -> void:
 	t.greater(absf(low.x), 0.0, "lowered sensitivity still turns the ship")
 	t.less(absf(low.x), absf(high.x), "lowering mouse sensitivity reduces yaw per pixel")
 
+	var fighter_look := LookMath.mouse_yaw_pitch(Vector2(20.0, 0.0), 0.0008, 1.45)
+	var hauler_look := LookMath.mouse_yaw_pitch(Vector2(20.0, 0.0), 0.0007, 0.68)
+	t.greater(absf(fighter_look.x), absf(hauler_look.x), "higher maneuverability yaws farther for the same mouse delta")
+	t.less(absf(fighter_look.x), absf(high.x), "maneuverability scaling stays below the old high sensitivity")
+
 	var rolled := Basis.IDENTITY.rotated(Vector3.FORWARD, 0.7)
 	var yawed := LookMath.apply_local_look(rolled, -0.2, 0.0, 0.0)
 	var local_up_before := rolled.y.normalized()
@@ -36,3 +41,10 @@ static func run(t: TestAssert) -> void:
 
 	var pitched := LookMath.apply_local_look(Basis.IDENTITY, 0.0, -0.25, 0.0)
 	t.greater(pitched.z.y, 0.0, "negative pitch looks downward along local right")
+
+	var over_pitched := Basis.IDENTITY
+	for _i in 40:
+		over_pitched = LookMath.apply_look_with_pitch_limit(over_pitched, 0.0, 0.2, 0.0, 85.0)
+	t.less_eq(LookMath.world_pitch_radians(over_pitched), deg_to_rad(85.0) + 0.001, "pitch limit stops the nose at the loadout limit")
+	t.greater(LookMath.world_pitch_radians(over_pitched), deg_to_rad(84.0), "pitch limit still allows looking near the configured limit")
+	t.less((-over_pitched.z).z, 0.0, "pitch limit keeps the ship from flipping over the top")
