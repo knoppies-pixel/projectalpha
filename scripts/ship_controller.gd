@@ -69,7 +69,8 @@ func _apply_look(delta: float) -> void:
 	if loadout == null:
 		return
 
-	var look := LookMath.mouse_yaw_pitch(_mouse_delta, loadout.mouse_sensitivity)
+	# Maneuverability scales mouse pitch/yaw the same way it scales roll.
+	var look := LookMath.mouse_yaw_pitch(_mouse_delta, loadout.mouse_sensitivity * stats.maneuverability)
 	_mouse_delta = Vector2.ZERO
 
 	var target_roll := Input.get_axis("roll_left", "roll_right") * loadout.roll_rate * stats.maneuverability
@@ -77,7 +78,13 @@ func _apply_look(delta: float) -> void:
 	_roll_rate_current = move_toward(_roll_rate_current, target_roll, loadout.roll_rate * 8.0 * delta)
 	var roll := _roll_rate_current * delta
 
-	global_transform.basis = LookMath.apply_local_look(global_transform.basis, look.x, look.y, roll)
+	global_transform.basis = LookMath.apply_local_look(
+		global_transform.basis,
+		look.x,
+		look.y,
+		roll,
+		deg_to_rad(loadout.pitch_limit_degrees)
+	)
 	if camera:
 		camera.transform = Transform3D.IDENTITY
 
