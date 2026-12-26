@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/space_flight.gd" id="1_root"]
 [ext_resource type="Script" path="res://scripts/ship_controller.gd" id="2_ship"]
@@ -37,7 +37,6 @@ size = Vector3(1.15, 0.16, 0.08)
 script = ExtResource("1_root")
 ship = NodePath("Ship")
 asteroid_field = NodePath("AsteroidField")
-asteroid_config = ExtResource("6_fieldcfg")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_space")
@@ -75,10 +74,9 @@ mesh = SubResource("BoxMesh_bar_h")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.82)
 mesh = SubResource("BoxMesh_dash")
 
-[node name="AsteroidField" type="Node3D" parent="." node_paths=PackedStringArray("ship")]
+[node name="AsteroidField" type="Node3D" parent="."]
 script = ExtResource("3_field")
 config = ExtResource("6_fieldcfg")
-ship = NodePath("../Ship")
 
 [node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("speed_label", "boost_label", "craft_label")]
 script = ExtResource("4_hud")

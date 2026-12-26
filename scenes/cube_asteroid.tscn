@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cube_asteroid.gd" id="1_cube"]
+[ext_resource type="Material" path="res://data/asteroid_rock_material.tres" id="2_rock"]
+
+[node name="CubeAsteroid" type="AnimatableBody3D" node_paths=PackedStringArray("mesh_instance", "collision_shape")]
+sync_to_physics = false
+script = ExtResource("1_cube")
+mesh_instance = NodePath("Mesh")
+collision_shape = NodePath("Collision")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_rock")
+
+[node name="Collision" type="CollisionShape3D" parent="."]

@@ -1,7 +1,7 @@
 class_name TestAsteroidPlacement
 extends RefCounted
 
-## Deterministic cube placement that stays outside the ship safe zone.
+## Deterministic asteroid placement that stays outside the ship safe zone.
 
 
 static func run(t: TestAssert) -> void:
@@ -29,7 +29,7 @@ static func run(t: TestAssert) -> void:
 			all_outside = false
 		if spawn.position.distance_to(origin) > config.spawn_radius + 0.001:
 			all_inside_radius = false
-		if spawn.size < config.min_cube_size - 0.001 or spawn.size > config.max_cube_size + 0.001:
+		if spawn.size < config.min_size - 0.001 or spawn.size > config.max_size + 0.001:
 			sizes_in_range = false
 		var origin_distance := spawn.position.distance_to(origin)
 		farthest = maxf(farthest, origin_distance)
@@ -43,9 +43,9 @@ static func run(t: TestAssert) -> void:
 		t.almost_eq(spawn.drift_velocity.x, second[i].drift_velocity.x, "seed reproduces asteroid %d drift x" % i)
 		t.almost_eq(spawn.tumble_speed, second[i].tumble_speed, "seed reproduces asteroid %d tumble" % i)
 
-	t.is_true(all_outside, "every asteroid cube stays outside the ship safe zone")
+	t.is_true(all_outside, "every asteroid stays outside the ship safe zone")
 	t.is_true(all_inside_radius, "every asteroid stays within spawn radius")
-	t.is_true(sizes_in_range, "every cube size stays inside the configured range")
+	t.is_true(sizes_in_range, "every asteroid size stays inside the configured range")
 	t.greater(min_gap, config.min_spacing - 0.05, "asteroids keep the configured minimum surface spacing")
 	t.greater(farthest, config.spawn_radius * 0.7, "the field reaches the outer belt instead of clumping near spawn")
 	median_samples.sort()
