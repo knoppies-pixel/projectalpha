@@ -24,6 +24,9 @@ func setup(spawn: AsteroidSpawn, mesh_instance: MeshInstance3D, collision_shape:
 
 
 func _physics_process(delta: float) -> void:
-	global_position += drift_velocity * delta
+	# One transform write: with sync_to_physics, separate position/rotate updates discard earlier ones.
+	var next := global_transform
+	next.origin += drift_velocity * delta
 	if tumble_speed != 0.0:
-		rotate(tumble_axis, tumble_speed * delta)
+		next.basis = Basis(tumble_axis, tumble_speed * delta) * next.basis
+	global_transform = next

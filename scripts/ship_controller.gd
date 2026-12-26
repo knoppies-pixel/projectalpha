@@ -79,7 +79,8 @@ func _apply_look(delta: float) -> void:
 		camera.rotation.z = 0.0
 
 	var roll_input := Input.get_axis("roll_left", "roll_right")
-	rotate_object_local(Vector3(0.0, 0.0, -1.0), -roll_input * loadout.roll_rate * maneuver * delta)
+	# Positive roll_right around local -Z banks right from the pilot looking along -Z.
+	rotate_object_local(Vector3(0.0, 0.0, -1.0), roll_input * loadout.roll_rate * maneuver * delta)
 
 
 func _apply_flight(delta: float) -> void:
@@ -106,11 +107,15 @@ func _apply_flight(delta: float) -> void:
 
 func _resolve_asteroid_bumps(incoming_velocity: Vector3) -> void:
 	# move_and_slide already strips the inward component, so bounce from the pre-slide velocity.
+	# Combine approaching normals so multi-contact hits rebound away from every surface.
+	var combined_normal := Vector3.ZERO
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
 		var normal := collision.get_normal()
 		if incoming_velocity.dot(normal) < 0.0:
-			velocity = incoming_velocity.bounce(normal) * 0.55
+			combined_normal += normal
+	if combined_normal.length_squared() > 0.0001:
+		velocity = incoming_velocity.bounce(combined_normal.normalized()) * 0.55
 
 
 func _refresh_hud() -> void:
