@@ -26,6 +26,7 @@ func _clear_asteroids() -> void:
 func _spawn_asteroid(spawn: AsteroidSpawn) -> void:
 	var asteroid := CubeAsteroid.new()
 	asteroid.name = "CubeAsteroid"
+	asteroid.sync_to_physics = false
 
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.name = "Mesh"
