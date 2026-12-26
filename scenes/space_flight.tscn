@@ -37,7 +37,6 @@ size = Vector3(1.15, 0.16, 0.08)
 script = ExtResource("1_root")
 ship = NodePath("Ship")
 asteroid_field = NodePath("AsteroidField")
-loadout = ExtResource("5_loadout")
 asteroid_config = ExtResource("6_fieldcfg")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

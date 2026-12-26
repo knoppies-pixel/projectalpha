@@ -47,6 +47,10 @@ static func run(t: TestAssert) -> void:
 	t.greater(velocity.z, 0.0, "reverse throttle flies backward along +Z")
 	t.less_eq(velocity.length(), stats.max_speed * reverse_factor + 0.05, "reverse speed respects reverse factor")
 
+	velocity = Vector3(0.0, 0.0, -70.0)
+	var reverse_step := FlightMath.step_velocity(velocity, basis, -1.0, false, false, stats, reverse_factor, boost_mul, dt)
+	t.greater(reverse_step.length(), stats.max_speed * reverse_factor + 5.0, "reverse decelerates from cruise instead of instant clamping")
+
 	velocity = Vector3(0.0, 0.0, -50.0)
 	var coast_start := velocity.length()
 	for _i in 90:

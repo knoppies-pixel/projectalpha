@@ -24,7 +24,7 @@ static func compute(loadout: ShipLoadout) -> EffectiveFlightStats:
 	stats.mass = spec.mass
 	stats.upgrade_slot_count = spec.upgrade_slot_count
 
-	var equipped := _equipped_modules(loadout)
+	var equipped := equipped_modules(loadout)
 	for module in equipped:
 		_apply_additive(stats, module)
 	for module in equipped:
@@ -36,8 +36,10 @@ static func compute(loadout: ShipLoadout) -> EffectiveFlightStats:
 	return stats
 
 
-static func _equipped_modules(loadout: ShipLoadout) -> Array[ShipUpgradeModule]:
+static func equipped_modules(loadout: ShipLoadout) -> Array[ShipUpgradeModule]:
 	var equipped: Array[ShipUpgradeModule] = []
+	if loadout == null or loadout.ship_class == null:
+		return equipped
 	var slots := maxi(loadout.ship_class.upgrade_slot_count, 0)
 	for module in loadout.upgrades:
 		if module == null:

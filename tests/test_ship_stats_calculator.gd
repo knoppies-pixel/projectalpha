@@ -68,6 +68,12 @@ static func run(t: TestAssert) -> void:
 	three_pulse.upgrades = [pulse, pulse, pulse]
 	var three_stats := ShipStatsCalculator.compute(three_pulse)
 	t.almost_eq(overflow_stats.max_speed, three_stats.max_speed, "modules beyond slot count are ignored")
+	t.eq(ShipStatsCalculator.equipped_modules(overflow).size(), fighter.upgrade_slot_count, "equipped module count respects slot limit")
+
+	var sparse := ShipLoadout.new()
+	sparse.ship_class = fighter
+	sparse.upgrades = [null, pulse]
+	t.eq(ShipStatsCalculator.equipped_modules(sparse).size(), 1, "null upgrade slots are not counted as equipped")
 
 	var empty := ShipStatsCalculator.compute(null)
 	t.almost_eq(empty.max_speed, 0.0, "null loadout returns empty stats")
