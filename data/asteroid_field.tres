@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1_cfg")
 count = 48
-spawn_radius = 420.0
-ship_safe_zone = 42.0
+spawn_radius = 1200.0
+ship_safe_zone = 55.0
+min_spacing = 32.0
 min_cube_size = 4.0
 max_cube_size = 18.0
 min_drift_speed = 1.0

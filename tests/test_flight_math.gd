@@ -36,6 +36,9 @@ static func run(t: TestAssert) -> void:
 	t.greater(velocity.length(), cruise_speed, "boost raises speed above cruise")
 	t.less_eq(velocity.length(), stats.boost_speed, "boost speed stays at or below boost cap")
 
+	var released := FlightMath.step_velocity(velocity, basis, 1.0, false, false, stats, reverse_factor, boost_mul, dt)
+	t.greater(released.length(), stats.max_speed + 1.0, "releasing boost eases down instead of instant cruise clamp")
+
 	var boosted_speed := velocity.length()
 	for _i in 45:
 		velocity = FlightMath.step_velocity(velocity, basis, 0.0, true, false, stats, reverse_factor, boost_mul, dt)

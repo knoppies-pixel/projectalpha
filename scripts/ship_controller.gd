@@ -12,12 +12,15 @@ signal loadout_applied(stats: EffectiveFlightStats)
 var stats: EffectiveFlightStats = EffectiveFlightStats.new()
 var _mouse_delta: Vector2 = Vector2.ZERO
 var _boosting: bool = false
+var _roll_rate_current: float = 0.0
 
 
 func _ready() -> void:
 	# Space flight has no floor; grounded mode would treat asteroid tops as walkable surfaces.
 	motion_mode = MOTION_MODE_FLOATING
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if camera:
+		camera.transform = Transform3D.IDENTITY
 	apply_loadout(loadout)
 
 
@@ -37,8 +40,6 @@ func is_boosting() -> bool:
 
 
 func look_basis() -> Basis:
-	if camera:
-		return camera.global_transform.basis
 	return global_transform.basis
 
 
@@ -52,8 +53,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	_apply_look(delta)
+
+
+func _physics_process(delta: float) -> void:
 	_apply_flight(delta)
 	var incoming_velocity := velocity
 	move_and_slide()
@@ -65,22 +69,17 @@ func _apply_look(delta: float) -> void:
 	if loadout == null:
 		return
 
-	var maneuver := stats.maneuverability
-	var yaw := -_mouse_delta.x * loadout.mouse_sensitivity * maneuver
-	var pitch := -_mouse_delta.y * loadout.mouse_sensitivity * maneuver
+	var look := LookMath.mouse_yaw_pitch(_mouse_delta, loadout.mouse_sensitivity)
 	_mouse_delta = Vector2.ZERO
 
-	rotate_object_local(Vector3.UP, yaw)
-	if camera:
-		camera.rotate_x(pitch)
-		var pitch_limit := deg_to_rad(loadout.pitch_limit_degrees)
-		camera.rotation.x = clampf(camera.rotation.x, -pitch_limit, pitch_limit)
-		camera.rotation.y = 0.0
-		camera.rotation.z = 0.0
+	var target_roll := Input.get_axis("roll_left", "roll_right") * loadout.roll_rate * stats.maneuverability
+	# Ease roll so tapping Q/E does not snap the horizon.
+	_roll_rate_current = move_toward(_roll_rate_current, target_roll, loadout.roll_rate * 8.0 * delta)
+	var roll := _roll_rate_current * delta
 
-	var roll_input := Input.get_axis("roll_left", "roll_right")
-	# Positive angle around local -Z drops the right wing, matching roll_right.
-	rotate_object_local(Vector3(0.0, 0.0, -1.0), roll_input * loadout.roll_rate * maneuver * delta)
+	global_transform.basis = LookMath.apply_local_look(global_transform.basis, look.x, look.y, roll)
+	if camera:
+		camera.transform = Transform3D.IDENTITY
 
 
 func _apply_flight(delta: float) -> void:

@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Seeded cube-field layout. No scene tree required.
 
-const MAX_ATTEMPTS_PER_ASTEROID := 48
+const MAX_ATTEMPTS_PER_ASTEROID := 96
 
 
 static func generate(config: AsteroidFieldConfig, origin: Vector3 = Vector3.ZERO) -> Array[AsteroidSpawn]:
@@ -22,11 +22,20 @@ static func generate(config: AsteroidFieldConfig, origin: Vector3 = Vector3.ZERO
 	var max_tumble := maxf(config.min_tumble_speed, config.max_tumble_speed)
 	var spawn_radius := maxf(config.spawn_radius, 0.0)
 	var safe_zone := maxf(config.ship_safe_zone, 0.0)
+	var min_spacing := maxf(config.min_spacing, 0.0)
 
 	for _i in config.count:
 		var spawn := AsteroidSpawn.new()
 		spawn.size = rng.randf_range(min_size, max_size)
-		spawn.position = _pick_position(rng, origin, spawn_radius, safe_zone, spawn.cube_radius())
+		spawn.position = _pick_position(
+			rng,
+			origin,
+			spawn_radius,
+			safe_zone,
+			spawn.cube_radius(),
+			min_spacing,
+			spawns
+		)
 		spawn.drift_velocity = _random_unit_vector(rng) * rng.randf_range(min_drift, max_drift)
 		spawn.tumble_axis = _random_unit_vector(rng)
 		spawn.tumble_speed = rng.randf_range(min_tumble, max_tumble)
@@ -41,23 +50,57 @@ static func is_outside_safe_zone(spawn: AsteroidSpawn, origin: Vector3, safe_zon
 	return spawn.position.distance_to(origin) >= safe_zone + spawn.cube_radius()
 
 
+static func surface_gap(a: AsteroidSpawn, b: AsteroidSpawn) -> float:
+	if a == null or b == null:
+		return 0.0
+	return a.position.distance_to(b.position) - a.cube_radius() - b.cube_radius()
+
+
 static func _pick_position(
 	rng: RandomNumberGenerator,
 	origin: Vector3,
 	spawn_radius: float,
 	safe_zone: float,
-	cube_radius: float
+	cube_radius: float,
+	min_spacing: float,
+	existing: Array[AsteroidSpawn]
 ) -> Vector3:
 	var min_distance := safe_zone + cube_radius
 	var max_distance := maxf(spawn_radius, min_distance)
+	var best := origin + Vector3.RIGHT * min_distance
+	var best_gap := -INF
 
 	for _attempt in MAX_ATTEMPTS_PER_ASTEROID:
-		var candidate := origin + _random_unit_vector(rng) * rng.randf_range(min_distance, max_distance)
-		if candidate.distance_to(origin) >= min_distance:
+		var radius := _uniform_shell_radius(rng, min_distance, max_distance)
+		var candidate := origin + _random_unit_vector(rng) * radius
+		if candidate.distance_to(origin) < min_distance:
+			continue
+		var gap := _nearest_surface_gap(candidate, cube_radius, existing)
+		if gap >= min_spacing:
 			return candidate
+		if gap > best_gap:
+			best_gap = gap
+			best = candidate
 
-	# Fallback keeps the cube on the safe-zone shell if rejection sampling fails.
-	return origin + Vector3.RIGHT * min_distance
+	return best
+
+
+static func _uniform_shell_radius(rng: RandomNumberGenerator, min_distance: float, max_distance: float) -> float:
+	# Cube-root sampling fills the spherical shell by volume instead of crowding the inner radius.
+	var u := rng.randf()
+	var min_cubed := min_distance * min_distance * min_distance
+	var max_cubed := max_distance * max_distance * max_distance
+	return pow(lerpf(min_cubed, max_cubed, u), 1.0 / 3.0)
+
+
+static func _nearest_surface_gap(candidate: Vector3, cube_radius: float, existing: Array[AsteroidSpawn]) -> float:
+	if existing.is_empty():
+		return INF
+	var nearest := INF
+	for other in existing:
+		var gap := candidate.distance_to(other.position) - cube_radius - other.cube_radius()
+		nearest = minf(nearest, gap)
+	return nearest
 
 
 static func _random_unit_vector(rng: RandomNumberGenerator) -> Vector3:

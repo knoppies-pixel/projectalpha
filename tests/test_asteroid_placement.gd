@@ -20,6 +20,9 @@ static func run(t: TestAssert) -> void:
 	var all_outside := true
 	var all_inside_radius := true
 	var sizes_in_range := true
+	var min_gap := INF
+	var farthest := 0.0
+	var median_samples: Array[float] = []
 	for i in first.size():
 		var spawn := first[i]
 		if not AsteroidPlacement.is_outside_safe_zone(spawn, origin, config.ship_safe_zone):
@@ -28,6 +31,11 @@ static func run(t: TestAssert) -> void:
 			all_inside_radius = false
 		if spawn.size < config.min_cube_size - 0.001 or spawn.size > config.max_cube_size + 0.001:
 			sizes_in_range = false
+		var origin_distance := spawn.position.distance_to(origin)
+		farthest = maxf(farthest, origin_distance)
+		median_samples.append(origin_distance)
+		for j in range(i + 1, first.size()):
+			min_gap = minf(min_gap, AsteroidPlacement.surface_gap(spawn, first[j]))
 		t.almost_eq(spawn.position.x, second[i].position.x, "seed reproduces asteroid %d x" % i)
 		t.almost_eq(spawn.position.y, second[i].position.y, "seed reproduces asteroid %d y" % i)
 		t.almost_eq(spawn.position.z, second[i].position.z, "seed reproduces asteroid %d z" % i)
@@ -38,6 +46,11 @@ static func run(t: TestAssert) -> void:
 	t.is_true(all_outside, "every asteroid cube stays outside the ship safe zone")
 	t.is_true(all_inside_radius, "every asteroid stays within spawn radius")
 	t.is_true(sizes_in_range, "every cube size stays inside the configured range")
+	t.greater(min_gap, config.min_spacing - 0.05, "asteroids keep the configured minimum surface spacing")
+	t.greater(farthest, config.spawn_radius * 0.7, "the field reaches the outer belt instead of clumping near spawn")
+	median_samples.sort()
+	var median_distance := median_samples[median_samples.size() / 2]
+	t.greater(median_distance, config.spawn_radius * 0.45, "volume sampling keeps the median asteroid well outside the safe zone")
 
 	var other := config.duplicate() as AsteroidFieldConfig
 	other.rng_seed = config.rng_seed + 99

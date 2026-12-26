@@ -7,7 +7,7 @@
 script = ExtResource("1_loadout")
 ship_class = ExtResource("2_class")
 upgrades = []
-mouse_sensitivity = 0.0025
+mouse_sensitivity = 0.0008
 pitch_limit_degrees = 85.0
 roll_rate = 1.9
 reverse_speed_factor = 0.45

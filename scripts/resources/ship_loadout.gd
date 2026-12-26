@@ -8,7 +8,7 @@ extends Resource
 @export var upgrades: Array[ShipUpgradeModule] = []
 
 @export_group("Control Feel")
-@export_range(0.0001, 0.02, 0.0001, "or_greater") var mouse_sensitivity: float = 0.0025
+@export_range(0.00005, 0.01, 0.00005, "or_greater") var mouse_sensitivity: float = 0.0008
 @export_range(10.0, 89.0, 0.5) var pitch_limit_degrees: float = 85.0
 @export_range(0.1, 8.0, 0.05, "or_greater") var roll_rate: float = 1.8
 ## Reverse top speed as a fraction of max speed.

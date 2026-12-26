@@ -8,6 +8,7 @@ func _init() -> void:
 	var t := TestAssert.new()
 	TestShipStatsCalculator.run(t)
 	TestFlightMath.run(t)
+	TestLookMath.run(t)
 	TestAsteroidPlacement.run(t)
 
 	print("Project Alpha headless tests: %d checks" % t.checks)
