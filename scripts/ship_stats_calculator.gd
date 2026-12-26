@@ -3,10 +3,20 @@ extends RefCounted
 
 ## Pure loadout math. Safe to call from headless tests with no scene tree.
 
-const MIN_SPEED := 0.1
-const MIN_ACCEL := 0.01
-const MIN_MANEUVER := 0.01
 const MIN_MASS := 0.1
+
+## Every upgradeable stat and its lowest legal value. To add one, list it here and declare it as
+## `stat` on ShipClassSpec and EffectiveFlightStats, and as `stat_add` / `stat_mul` on
+## ShipUpgradeModule.
+const STAT_MINIMUMS := {
+	&"max_speed": 0.1,
+	&"boost_speed": 0.1,
+	&"acceleration": 0.01,
+	&"brake_deceleration": 0.01,
+	&"maneuverability": 0.01,
+	&"drift_damping": 0.0,
+	&"mass": MIN_MASS,
+}
 
 
 static func compute(loadout: ShipLoadout) -> EffectiveFlightStats:
@@ -14,67 +24,29 @@ static func compute(loadout: ShipLoadout) -> EffectiveFlightStats:
 	if loadout == null or loadout.ship_class == null:
 		return stats
 
-	var spec := loadout.ship_class
-	stats.max_speed = spec.max_speed
-	stats.boost_speed = spec.boost_speed
-	stats.acceleration = spec.acceleration
-	stats.brake_deceleration = spec.brake_deceleration
-	stats.maneuverability = spec.maneuverability
-	stats.drift_damping = spec.drift_damping
-	stats.mass = spec.mass
-	stats.upgrade_slot_count = spec.upgrade_slot_count
-
 	var equipped := equipped_modules(loadout)
-	for module in equipped:
-		_apply_additive(stats, module)
-	for module in equipped:
-		_apply_multiplicative(stats, module)
+	for stat: StringName in STAT_MINIMUMS:
+		var value: float = loadout.ship_class.get(stat)
+		# All additions land before any multiplier, so module order never matters.
+		for module in equipped:
+			value += module.get("%s_add" % stat)
+		for module in equipped:
+			value *= module.get("%s_mul" % stat)
+		stats.set(stat, maxf(value, STAT_MINIMUMS[stat]))
 
-	_clamp_stats(stats)
 	# Boost should never be slower than cruise, even if a module only buffs max speed.
 	stats.boost_speed = maxf(stats.boost_speed, stats.max_speed)
 	return stats
 
 
+## Installed modules that fit the class's slots. Empty slots are skipped, extras ignored.
 static func equipped_modules(loadout: ShipLoadout) -> Array[ShipUpgradeModule]:
 	var equipped: Array[ShipUpgradeModule] = []
 	if loadout == null or loadout.ship_class == null:
 		return equipped
-	var slots := maxi(loadout.ship_class.upgrade_slot_count, 0)
 	for module in loadout.upgrades:
-		if module == null:
-			continue
-		if equipped.size() >= slots:
+		if equipped.size() >= loadout.ship_class.upgrade_slot_count:
 			break
-		equipped.append(module)
+		if module != null:
+			equipped.append(module)
 	return equipped
-
-
-static func _apply_additive(stats: EffectiveFlightStats, module: ShipUpgradeModule) -> void:
-	stats.max_speed += module.max_speed_add
-	stats.boost_speed += module.boost_speed_add
-	stats.acceleration += module.acceleration_add
-	stats.brake_deceleration += module.brake_deceleration_add
-	stats.maneuverability += module.maneuverability_add
-	stats.drift_damping += module.drift_damping_add
-	stats.mass += module.mass_add
-
-
-static func _apply_multiplicative(stats: EffectiveFlightStats, module: ShipUpgradeModule) -> void:
-	stats.max_speed *= module.max_speed_mul
-	stats.boost_speed *= module.boost_speed_mul
-	stats.acceleration *= module.acceleration_mul
-	stats.brake_deceleration *= module.brake_deceleration_mul
-	stats.maneuverability *= module.maneuverability_mul
-	stats.drift_damping *= module.drift_damping_mul
-	stats.mass *= module.mass_mul
-
-
-static func _clamp_stats(stats: EffectiveFlightStats) -> void:
-	stats.max_speed = maxf(stats.max_speed, MIN_SPEED)
-	stats.boost_speed = maxf(stats.boost_speed, MIN_SPEED)
-	stats.acceleration = maxf(stats.acceleration, MIN_ACCEL)
-	stats.brake_deceleration = maxf(stats.brake_deceleration, MIN_ACCEL)
-	stats.maneuverability = maxf(stats.maneuverability, MIN_MANEUVER)
-	stats.drift_damping = maxf(stats.drift_damping, 0.0)
-	stats.mass = maxf(stats.mass, MIN_MASS)

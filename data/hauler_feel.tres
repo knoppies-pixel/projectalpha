@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FlightFeel" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/flight_feel.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+turn_rate_degrees = 70.0
+roll_rate_degrees = 110.0
+turn_response = 4.5
+roll_response = 2.5
+steer_lead_seconds = 0.5
+engine_response = 1.8
+boost_acceleration_multiplier = 1.5
+reverse_speed_factor = 0.35
+coast_damping_factor = 0.15
+bounce_restitution = 0.25
+boost_fov_degrees = 7.0
+cockpit_lag_seconds = 0.09
+cockpit_thrust_shift = 0.035

@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud/flight_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/hud/reticle_panel.gd" id="2_reticle"]
+[ext_resource type="Script" path="res://scripts/hud/speed_panel.gd" id="3_speed"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.05, 0.08, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_back"]
+bg_color = Color(1, 1, 1, 0.14)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_fill"]
+bg_color = Color(1, 1, 1, 1)
+
+[node name="FlightHud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="ReticlePanel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_reticle")
+
+[node name="SpeedPanel" type="PanelContainer" parent="." node_paths=PackedStringArray("craft_label", "speed_label", "boost_label", "speed_bar", "cruise_mark")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -88.0
+offset_right = 150.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+script = ExtResource("3_speed")
+craft_label = NodePath("Rows/Header/CraftLabel")
+speed_label = NodePath("Rows/SpeedLabel")
+boost_label = NodePath("Rows/Header/BoostLabel")
+speed_bar = NodePath("Rows/SpeedBar")
+cruise_mark = NodePath("Rows/SpeedBar/CruiseMark")
+
+[node name="Rows" type="VBoxContainer" parent="SpeedPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="HBoxContainer" parent="SpeedPanel/Rows"]
+layout_mode = 2
+
+[node name="CraftLabel" type="Label" parent="SpeedPanel/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.8, 0.87, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "FIGHTER"
+
+[node name="BoostLabel" type="Label" parent="SpeedPanel/Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "BOOST OFF"
+
+[node name="SpeedLabel" type="Label" parent="SpeedPanel/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "000"
+horizontal_alignment = 1
+
+[node name="SpeedBar" type="ProgressBar" parent="SpeedPanel/Rows"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBox_bar_back")
+theme_override_styles/fill = SubResource("StyleBox_bar_fill")
+step = 0.01
+show_percentage = false
+
+[node name="CruiseMark" type="ColorRect" parent="SpeedPanel/Rows/SpeedBar"]
+layout_mode = 1
+anchor_left = 0.55
+anchor_right = 0.55
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = -3.0
+offset_right = 1.0
+offset_bottom = 3.0
+mouse_filter = 2

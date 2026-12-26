@@ -6,7 +6,7 @@
 script = ExtResource("1_mod")
 display_name = "Gyro Array"
 tier = 1
-maneuverability_add = 0.32
-drift_damping_add = 0.35
-maneuverability_mul = 1.1
+maneuverability_add = 0.1
+drift_damping_add = 1.0
+maneuverability_mul = 1.12
 drift_damping_mul = 1.08

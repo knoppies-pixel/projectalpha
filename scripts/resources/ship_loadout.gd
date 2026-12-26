@@ -1,17 +1,21 @@
 class_name ShipLoadout
 extends Resource
 
-## Equipped class, installed modules, and the input-feel tunables that sit beside flight stats.
+## What the pilot flies: a hull class, its installed modules, and personal mouse sensitivity.
 
 @export_group("Craft")
 @export var ship_class: ShipClassSpec
 @export var upgrades: Array[ShipUpgradeModule] = []
 
-@export_group("Control Feel")
+@export_group("Controls")
+## Radians of steering per pixel of mouse travel. How fast the ship answers is up to its class.
 @export_range(0.00005, 0.01, 0.00005, "or_greater") var mouse_sensitivity: float = 0.0008
-@export_range(10.0, 89.0, 0.5) var pitch_limit_degrees: float = 85.0
-@export_range(0.1, 8.0, 0.05, "or_greater") var roll_rate: float = 1.8
-## Reverse top speed as a fraction of max speed.
-@export_range(0.05, 1.0, 0.01) var reverse_speed_factor: float = 0.45
-## Extra acceleration while boosting so the higher cap is reachable quickly.
-@export_range(1.0, 3.0, 0.01) var boost_acceleration_multiplier: float = 1.35
+
+
+func craft_name() -> String:
+	if ship_class == null:
+		return "No Loadout"
+	var equipped_count := ShipStatsCalculator.equipped_modules(self).size()
+	if equipped_count == 0:
+		return ship_class.display_name
+	return "%s +%d" % [ship_class.display_name, equipped_count]

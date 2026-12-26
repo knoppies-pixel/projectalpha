@@ -6,116 +6,76 @@ extends RefCounted
 const IDLE_THROTTLE_EPSILON := 0.001
 
 
+## Heavy hulls respond more slowly. The square root keeps a loaded hauler flyable.
+static func inertia(stats: EffectiveFlightStats) -> float:
+	return sqrt(maxf(stats.mass, ShipStatsCalculator.MIN_MASS))
+
+
+## Eases engine output toward the throttle. 1.0 is full cruise thrust; boost goes above it.
+static func step_engine(output: float, throttle: float, boosting: bool, feel: FlightFeel, delta: float) -> float:
+	var target := clampf(throttle, -1.0, 1.0)
+	if boosting and target > 0.0:
+		target *= feel.boost_acceleration_multiplier
+	return lerpf(output, target, 1.0 - exp(-feel.engine_response * delta))
+
+
 static func step_velocity(
 	velocity: Vector3,
 	ship_basis: Basis,
 	throttle: float,
+	engine_output: float,
 	braking: bool,
 	boosting: bool,
 	stats: EffectiveFlightStats,
-	reverse_speed_factor: float,
-	boost_acceleration_multiplier: float,
+	feel: FlightFeel,
 	delta: float
 ) -> Vector3:
-	if stats == null or delta <= 0.0:
+	if delta <= 0.0:
 		return velocity
 
-	var forward := -ship_basis.z
-	if forward.length_squared() < 0.000001:
-		forward = Vector3.FORWARD
-	else:
-		forward = forward.normalized()
-
-	var inertia := sqrt(maxf(stats.mass, ShipStatsCalculator.MIN_MASS))
+	var forward := -ship_basis.z.normalized()
+	var ship_inertia := inertia(stats)
+	var brake_step := stats.brake_deceleration / ship_inertia * delta
 	var throttle_clamped := clampf(throttle, -1.0, 1.0)
-	var thrusting := absf(throttle_clamped) > IDLE_THROTTLE_EPSILON
+	var thrusting := absf(throttle_clamped) > IDLE_THROTTLE_EPSILON and not braking
 	var next := velocity
 
 	if braking:
-		next = _brake(next, stats.brake_deceleration / inertia, delta)
+		next = next.move_toward(Vector3.ZERO, brake_step)
 	elif thrusting:
-		next = _thrust(
-			next,
-			forward,
-			throttle_clamped,
-			boosting,
-			stats,
-			reverse_speed_factor,
-			boost_acceleration_multiplier,
-			inertia,
-			delta
-		)
+		var desired := forward * throttle_clamped * _speed_cap(throttle_clamped, boosting, stats, feel)
+		# Output still spooling down from the opposite direction must not push this way.
+		var thrust := maxf(engine_output * signf(throttle_clamped), 0.0)
+		next = next.move_toward(desired, stats.acceleration / ship_inertia * thrust * delta)
 
-	# Coasting uses full damping; thrusting only kills sideways slip so cruise can reach the cap.
-	var damping := stats.drift_damping / inertia
-	if thrusting and not braking:
-		next = _damp_lateral(next, forward, damping, delta)
-	else:
-		next = _apply_drift_damping(next, forward, damping, delta)
+	# Sideways slip always bleeds off. Forward speed only does when coasting, because damping
+	# it under thrust would stop the ship ever reaching its top speed.
+	var damping := stats.drift_damping / ship_inertia
+	var aligned := forward * next.dot(forward)
+	var slip := (next - aligned) * exp(-damping * delta)
+	if not thrusting:
+		aligned *= exp(-damping * feel.coast_damping_factor * delta)
+	next = aligned + slip
 
 	if not boosting and next.length() > stats.max_speed:
-		# Ease leftover boost speed back to cruise instead of snapping the cap down.
-		var cruise := next.normalized() * stats.max_speed
-		next = next.move_toward(cruise, (stats.brake_deceleration / inertia) * delta)
-	return _clamp_speed(next, stats.boost_speed)
+		# Ease leftover boost speed back to cruise instead of snapping to the cap.
+		next = next.move_toward(next.normalized() * stats.max_speed, brake_step)
+	return next.limit_length(stats.boost_speed)
 
 
-static func _thrust(
-	velocity: Vector3,
-	forward: Vector3,
-	throttle: float,
-	boosting: bool,
-	stats: EffectiveFlightStats,
-	reverse_speed_factor: float,
-	boost_acceleration_multiplier: float,
-	inertia: float,
-	delta: float
-) -> Vector3:
-	var cap := stats.max_speed
-	if throttle > 0.0 and boosting:
-		cap = stats.boost_speed
-	elif throttle < 0.0:
-		cap = stats.max_speed * clampf(reverse_speed_factor, 0.0, 1.0)
-
-	var desired := forward * cap * throttle
-	var accel := stats.acceleration / inertia
-	if throttle > 0.0 and boosting:
-		accel *= maxf(boost_acceleration_multiplier, 1.0)
-	return velocity.move_toward(desired, accel * delta)
+## Reflects velocity off every contact it is moving into, keeping `restitution` of the speed.
+## Reflecting in sequence stops a corner hit from only honouring the last contact.
+static func bounce(velocity: Vector3, normals: Array[Vector3], restitution: float) -> Vector3:
+	var bounced := velocity
+	var hit := false
+	for normal in normals:
+		if bounced.dot(normal) < 0.0:
+			bounced = bounced.bounce(normal)
+			hit = true
+	return bounced * restitution if hit else velocity
 
 
-static func _brake(velocity: Vector3, brake_accel: float, delta: float) -> Vector3:
-	return velocity.move_toward(Vector3.ZERO, brake_accel * delta)
-
-
-static func _apply_drift_damping(
-	velocity: Vector3,
-	forward: Vector3,
-	damping: float,
-	delta: float
-) -> Vector3:
-	if damping <= 0.0:
-		return velocity
-
-	# Lateral slip dies faster than forward coast so the ship still feels like it is in space.
-	var forward_speed := velocity.dot(forward)
-	var aligned := forward * forward_speed
-	var lateral := velocity - aligned
-	var keep_forward := exp(-damping * 0.35 * delta)
-	var keep_lateral := exp(-damping * delta)
-	return aligned * keep_forward + lateral * keep_lateral
-
-
-static func _damp_lateral(velocity: Vector3, forward: Vector3, damping: float, delta: float) -> Vector3:
-	if damping <= 0.0:
-		return velocity
-	var aligned := forward * velocity.dot(forward)
-	var lateral := velocity - aligned
-	return aligned + lateral * exp(-damping * delta)
-
-
-static func _clamp_speed(velocity: Vector3, cap: float) -> Vector3:
-	var speed := velocity.length()
-	if speed <= cap or speed <= 0.000001:
-		return velocity
-	return velocity * (cap / speed)
+static func _speed_cap(throttle: float, boosting: bool, stats: EffectiveFlightStats, feel: FlightFeel) -> float:
+	if throttle < 0.0:
+		return stats.max_speed * feel.reverse_speed_factor
+	return stats.boost_speed if boosting else stats.max_speed

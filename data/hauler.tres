@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="ShipClassSpec" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/ship_class_spec.gd" id="1_spec"]
+[ext_resource type="Resource" path="res://data/hauler_feel.tres" id="2_feel"]
 
 [resource]
 script = ExtResource("1_spec")
 display_name = "Hauler"
-max_speed = 46.0
-boost_speed = 72.0
-acceleration = 24.0
-brake_deceleration = 30.0
-maneuverability = 0.68
-drift_damping = 0.85
+max_speed = 52.0
+boost_speed = 84.0
+acceleration = 34.0
+brake_deceleration = 42.0
+maneuverability = 0.45
+drift_damping = 3.0
 mass = 18.0
+flight_feel = ExtResource("2_feel")
 upgrade_slot_count = 5

@@ -4,12 +4,14 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/run_tests.gd
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var t := TestAssert.new()
 	TestShipStatsCalculator.run(t)
 	TestFlightMath.run(t)
-	TestLookMath.run(t)
+	TestTurnMath.run(t)
+	TestClassHandling.run(t)
 	TestAsteroidPlacement.run(t)
+	await TestSpaceFlightScene.run(t, self)
 
 	print("Project Alpha headless tests: %d checks" % t.checks)
 	if t.failures.is_empty():

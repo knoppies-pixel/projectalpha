@@ -32,7 +32,7 @@ static func run(t: TestAssert) -> void:
 	t.greater(fighter_stats.acceleration, hauler_stats.acceleration, "fighter accelerates harder than hauler")
 	t.greater(fighter_stats.maneuverability, hauler_stats.maneuverability, "fighter turns harder than hauler")
 	t.greater(hauler_stats.mass, fighter_stats.mass, "hauler is heavier than fighter")
-	t.greater(float(hauler_stats.upgrade_slot_count), float(fighter_stats.upgrade_slot_count), "hauler has more upgrade slots")
+	t.greater(float(hauler.upgrade_slot_count), float(fighter.upgrade_slot_count), "hauler has more upgrade slots")
 
 	var upgraded := ShipLoadout.new()
 	upgraded.ship_class = fighter
@@ -86,3 +86,28 @@ static func run(t: TestAssert) -> void:
 		var fighter_asset_stats := ShipStatsCalculator.compute(fighter_asset)
 		var hauler_asset_stats := ShipStatsCalculator.compute(hauler_asset)
 		t.greater(fighter_asset_stats.max_speed, hauler_asset_stats.max_speed, "starter loadouts keep fighter faster than hauler")
+
+	_test_every_stat(t, fighter)
+
+
+## Walks STAT_MINIMUMS so a stat added later is covered, and a missing property fails here.
+static func _test_every_stat(t: TestAssert, fighter: ShipClassSpec) -> void:
+	for stat: StringName in ShipStatsCalculator.STAT_MINIMUMS:
+		var module := ShipUpgradeModule.new()
+		module.set("%s_add" % stat, 2.0)
+		module.set("%s_mul" % stat, 1.5)
+		var loadout := ShipLoadout.new()
+		loadout.ship_class = fighter
+		loadout.upgrades = [module]
+		var expected: float = (fighter.get(stat) + 2.0) * 1.5
+		# Boost may be raised to match cruise, so its floor is part of the rule.
+		if stat == &"boost_speed":
+			expected = maxf(expected, fighter.max_speed)
+		t.almost_eq(ShipStatsCalculator.compute(loadout).get(stat), expected, "a module changes %s" % stat)
+
+		module.set("%s_add" % stat, -1000.0)
+		var floored: float = ShipStatsCalculator.compute(loadout).get(stat)
+		var minimum: float = ShipStatsCalculator.STAT_MINIMUMS[stat]
+		if stat == &"boost_speed":
+			minimum = fighter.max_speed
+		t.almost_eq(floored, minimum, "%s cannot fall below its minimum" % stat)
