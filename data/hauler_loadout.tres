@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShipLoadout" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_loadout.gd" id="1_loadout"]
+[ext_resource type="Resource" path="res://data/hauler.tres" id="2_class"]
+
+[resource]
+script = ExtResource("1_loadout")
+ship_class = ExtResource("2_class")
+upgrades = []
+mouse_sensitivity = 0.0022
+pitch_limit_degrees = 80.0
+roll_rate = 1.2
+reverse_speed_factor = 0.4
+boost_acceleration_multiplier = 1.2

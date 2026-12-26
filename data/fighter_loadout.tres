@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShipLoadout" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ship_loadout.gd" id="1_loadout"]
+[ext_resource type="Resource" path="res://data/fighter.tres" id="2_class"]
+
+[resource]
+script = ExtResource("1_loadout")
+ship_class = ExtResource("2_class")
+upgrades = []
+mouse_sensitivity = 0.0025
+pitch_limit_degrees = 85.0
+roll_rate = 1.9
+reverse_speed_factor = 0.45
+boost_acceleration_multiplier = 1.35
