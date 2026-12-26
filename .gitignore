@@ -1,0 +1,59 @@
+# Godot 4+ specific ignores
+.godot/
+.nomedia
+
+# Godot-specific ignores
+.import/
+export.cfg
+export_credentials.cfg
+*.tmp
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Export / build outputs
+export/
+exports/
+build/
+builds/
+dist/
+*.exe
+*.pck
+*.zip
+*.apk
+*.aab
+*.ipa
+*.app
+*.dmg
+*.x86_64
+*.x86_32
+*.arm64
+*.wasm
+*.html
+
+# OS artifacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE artifacts
+*~
+*.swp
+*.swo
+*.bak
+.idea/
+.vscode/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.vs/
